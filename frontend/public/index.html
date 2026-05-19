@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Whuppinson's - Fresh Whoopins</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: white;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #F5A623 0%, #D94F2B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: #F5A623;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5%;
+            position: relative;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #F5A623 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+            animation: fadeInUp 1s ease-out 0.2s both;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #F5A623 0%, #D94F2B 100%);
+            color: #1A1A1A;
+            box-shadow: 0 10px 30px rgba(245, 166, 35, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(245, 166, 35, 0.6);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 5%;
+            position: relative;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.7s;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(245, 166, 35, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #F5A623 0%, #D94F2B 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 4rem 5%;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .stat h2 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #F5A623 0%, #D94F2B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 5%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 4rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Menu */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 2px;
+            background: white;
+            transition: 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">The Whuppinson's</div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">Our Story</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <img src="logo.png" alt="Whuppins Logo" style="width: 300px; max-width: 80%; margin-bottom: 2rem; filter: drop-shadow(0 0 20px rgba(245, 166, 35, 0.3));">
+            <h1>Wear the Vibe</h1>
+            <p>Premium streetwear, printed on demand. One click, and it's on its way.</p>
+            <div class="cta-buttons">
+                <a href="#products" class="btn btn-primary">Shop Now</a>
+                <a href="#about" class="btn btn-secondary">Our Story</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats">
+        <div class="stat">
+            <h2>10K+</h2>
+            <p>Worldwide Shipments</p>
+        </div>
+        <div class="stat">
+            <h2>50+</h2>
+            <p>Unique Designs</p>
+        </div>
+        <div class="stat">
+            <h2>100%</h2>
+            <p>Happy Customers</p>
+        </div>
+    </section>
+
+    <!-- Product Section -->
+    <section id="products" style="padding: 4rem 5%; text-align: center; position: relative;">
+        <div style="max-width: 400px; margin: 0 auto; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 2rem;">
+            <div style="width: 100%; aspect-ratio: 1; background: rgba(255,255,255,0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 2rem;">
+                👕
+            </div>
+            <h3 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Whoopins Classic Tee</h3>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 1rem;">Heavyweight cotton, unisex fit.</p>
+            <p style="font-size: 2rem; font-weight: 700; margin-bottom: 1.5rem; background: linear-gradient(135deg, #F5A623, #D94F2B); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">$35</p>
+            <button id="add-to-cart" style="background: linear-gradient(135deg, #F5A623, #D94F2B); color: #1A1A1A; border: none; padding: 1rem 2.5rem; border-radius: 50px; font-weight: 700; font-size: 1.1rem; cursor: pointer; width: 100%; transition: transform 0.3s;">Add to Cart</button>
+        </div>
+    </section>
+
+    <!-- Cart Modal (hidden initially) -->
+    <div id="cart-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: #1a1a1a; border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 2rem; max-width: 400px; width: 90%;">
+            <h2 style="margin-bottom: 1rem;">Your Cart</h2>
+            <div id="cart-items" style="margin-bottom: 1rem;">
+                <p>1x Whoopins Classic Tee - $35</p>
+            </div>
+            <button id="checkout-btn" style="background: linear-gradient(135deg, #F5A623, #D94F2B); color: #1A1A1A; border: none; padding: 1rem 2rem; border-radius: 50px; font-weight: 700; width: 100%; cursor: pointer;">Checkout with Open Pay</button>
+            <button id="close-cart" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); margin-top: 0.5rem; padding: 0.5rem 2rem; border-radius: 50px; width: 100%; cursor: pointer;">Continue Shopping</button>
+        </div>
+    </div>
+
+    <!-- Payment Form Container (hidden until checkout) -->
+    <div id="payment-container" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2001; align-items: center; justify-content: center;">
+        <div style="background: #1a1a1a; border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 2rem; max-width: 450px; width: 90%;">
+            <h2 style="margin-bottom: 1rem;">Secure Payment</h2>
+            <div id="payment-form"></div>
+            <button id="cancel-payment" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); margin-top: 1rem; padding: 0.5rem 2rem; border-radius: 50px; width: 100%; cursor: pointer;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section class="features" id="features">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Premium Cotton</h3>
+                <p>Heavyweight 200 GSM ring-spun cotton that feels as good as it looks.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3>Ethical Printing</h3>
+                <p>Printed on demand with eco-friendly inks, no waste.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Fast Global Delivery</h3>
+                <p>Shipped from local print partners in 3-7 days.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 The Whuppinson's. Whoopins Worldwide.</p>
+    </footer>
+
+    <script>
+        // Three.js 3D Background Animation
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create particles
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorsArray = new Float32Array(particlesCount * 3);
+
+        for(let i = 0; i < particlesCount * 3; i += 3) {
+            // Position
+            posArray[i] = (Math.random() - 0.5) * 50;
+            posArray[i+1] = (Math.random() - 0.5) * 50;
+            posArray[i+2] = (Math.random() - 0.5) * 50;
+
+            // Colors (golden yellow / reddish orange)
+            colorsArray[i] = 0.96 + Math.random() * 0.04; // R (gold)
+            colorsArray[i+1] = 0.65 + Math.random() * 0.1; // G (gold)
+            colorsArray[i+2] = 0.0 + Math.random() * 0.15; // B (blackish)
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.05,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Add floating geometric shapes
+        const geometries = [
+            new THREE.IcosahedronGeometry(1, 0),
+            new THREE.OctahedronGeometry(1, 0),
+            new THREE.TetrahedronGeometry(1, 0)
+        ];
+
+        const shapes = [];
+        const shapeCount = 15;
+
+        for(let i = 0; i < shapeCount; i++) {
+            const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+            const material = new THREE.MeshBasicMaterial({
+                color: new THREE.Color().setHSL(0.05 + Math.random() * 0.1, 0.7, 0.5), // Warmer colors
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(
+                (Math.random() - 0.5) * 40,
+                (Math.random() - 0.5) * 40,
+                (Math.random() - 0.5) * 40
+            );
+            mesh.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                0
+            );
+
+            // Store initial position and random speed
+            mesh.userData = {
+                rotationSpeed: {
+                    x: (Math.random() - 0.5) * 0.01,
+                    y: (Math.random() - 0.5) * 0.01,
+                    z: (Math.random() - 0.5) * 0.01
+                },
+                floatSpeed: Math.random() * 0.02 + 0.01,
+                floatOffset: Math.random() * Math.PI * 2
+            };
+
+            shapes.push(mesh);
+            scene.add(mesh);
+        }
+
+        // Lines connecting nearby particles
+        const lineMaterial = new THREE.LineBasicMaterial({
+            color: 0xF5A623,
+            transparent: true,
+            opacity: 0.1
+        });
+
+        camera.position.z = 30;
+
+        // Mouse interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) / 100;
+            mouseY = (event.clientY - windowHalfY) / 100;
+        });
+
+        // Animation loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = clock.getElapsedTime();
+
+            // Smooth camera movement based on mouse
+            targetX = mouseX * 2;
+            targetY = mouseY * 2;
+
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (-targetY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            // Rotate particles slowly
+            particlesMesh.rotation.y = time * 0.05;
+            particlesMesh.rotation.x = time * 0.02;
+
+            // Animate shapes
+            shapes.forEach((shape, i) => {
+                shape.rotation.x += shape.userData.rotationSpeed.x;
+                shape.rotation.y += shape.userData.rotationSpeed.y;
+                shape.rotation.z += shape.userData.rotationSpeed.z;
+
+                // Floating motion
+                shape.position.y += Math.sin(time * shape.userData.floatSpeed + shape.userData.floatOffset) * 0.02;
+            });
+
+            // Dynamic particle movement
+            const positions = particlesGeometry.attributes.position.array;
+            for(let i = 0; i < particlesCount * 3; i += 3) {
+                positions[i+1] += Math.sin(time * 0.5 + positions[i] * 0.1) * 0.02;
+            }
+            particlesGeometry.attributes.position.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId.startsWith('#')) {
+                    const target = document.querySelector(targetId);
+                    if(target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+
+        // Parallax effect on scroll for feature cards
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.hero-content');
+            if(parallax) {
+                parallax.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Simple cart state
+        let cart = [];
+
+        document.getElementById('add-to-cart').addEventListener('click', () => {
+            cart = [{ name: 'Whoopins Classic Tee', price: 35, quantity: 1 }];
+            document.getElementById('cart-modal').style.display = 'flex';
+        });
+
+        document.getElementById('close-cart').addEventListener('click', () => {
+            document.getElementById('cart-modal').style.display = 'none';
+        });
+
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            document.getElementById('cart-modal').style.display = 'none';
+            document.getElementById('payment-container').style.display = 'flex';
+            
+            // Dev Mode / Mock Preview Logic
+            if (window.loadPaymentForm) {
+                window.loadPaymentForm('payment-form', onPaymentSuccess);
+            } else {
+                // If backend/React is not running, show a mock payment form
+                document.getElementById('payment-form').innerHTML = `
+                    <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                        <p style="margin-bottom: 1rem; color: #F5A623;">[DEV PREVIEW MODE]</p>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem;">Mock Card Number</label>
+                            <div style="background: white; color: #333; padding: 0.8rem; border-radius: 4px; font-family: monospace;">4242 4242 4242 4242</div>
+                        </div>
+                        <button id="mock-pay-btn" style="width: 100%; padding: 1rem; background: linear-gradient(135deg, #F5A623, #D94F2B); border: none; border-radius: 50px; color: #1A1A1A; font-weight: 700; cursor: pointer;">Complete Mock Payment</button>
+                    </div>
+                `;
+                document.getElementById('mock-pay-btn').addEventListener('click', () => {
+                    onPaymentSuccess({ id: 'mock_intent_' + Date.now() });
+                });
+            }
+        });
+
+        document.getElementById('cancel-payment').addEventListener('click', () => {
+            document.getElementById('payment-container').style.display = 'none';
+        });
+
+        function onPaymentSuccess(paymentIntent) {
+            console.log('Payment success callback:', paymentIntent);
+            
+            // Check if we are in dev preview or real mode
+            if (!window.loadPaymentForm) {
+                alert('Mock Order Success! (In a real environment, this would call the Printful API)');
+                document.getElementById('payment-container').style.display = 'none';
+                return;
+            }
+
+            // Submit order to backend
+            fetch('/api/submit-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    customer: {
+                        customerName: 'Test Customer',  // Ideally collect from a form
+                        address: '123 Main St',
+                        city: 'Los Angeles',
+                        state: 'CA',
+                        zip: '90001',
+                        country: 'US'
+                    },
+                    variantId: 302535305  // Replace with actual Printful variant ID
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert('Order placed! You will receive a confirmation soon.');
+                document.getElementById('payment-container').style.display = 'none';
+            })
+            .catch(err => {
+                alert('Order submission failed. Please contact support.');
+                console.error(err);
+            });
+        }
+    </script>
+</body>
+</html>
