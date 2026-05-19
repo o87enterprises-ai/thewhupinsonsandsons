@@ -4,6 +4,16 @@
   <img src="logo.png" alt="The Whuppinson's Logo" width="400">
 </p>
 
+## Designs
+
+<p align="center">
+  <img src="assets/attachment.jpg" width="180">
+  <img src="assets/attachment(1).jpg" width="180">
+  <img src="assets/attachment(2).jpg" width="180">
+  <img src="assets/attachment(3).jpg" width="180">
+  <img src="assets/attachment(4).jpg" width="180">
+</p>
+
 ## Overview
 
 The Whuppinson's Shop is a high-performance, 3D-animated print-on-demand MVP. It integrates **Open Pay** for secure Stripe/Square payments and **Printful** for automated fulfillment.
