@@ -1,4 +1,4 @@
-# The Whuppinson's Shop
+# The Whuppinson's & Sons
 
 <p align="center">
   <img src="logo.png" alt="The Whuppinson's Logo" width="400">
